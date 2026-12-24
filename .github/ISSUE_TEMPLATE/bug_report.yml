@@ -1,0 +1,68 @@
+name: Bug Report
+description: Report broken behavior, Markdown export issues, or visual regressions.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please share enough detail so we can reproduce it quickly.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear, concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ProfileCraft and click "Start Building"
+        2. Select theme "..."
+        3. Click "..."
+        4. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Landing Page
+        - Profile Builder / Editor
+        - GitHub API Fetch
+        - Theme Gallery / Custom Theme Creator
+        - Live Preview / Markdown Renderer
+        - Copy / Download README.md Export
+        - Responsive / Mobile Layout
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser, OS & viewport
+      placeholder: "e.g. Chrome 131, Windows 11, 1440×900"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots, generated Markdown, or console errors
+      description: Paste any relevant error messages or Markdown snippets (remove personal data if desired).
+      render: text
