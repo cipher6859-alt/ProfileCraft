@@ -169,3 +169,4 @@ Planned ideas for future releases (not yet implemented):
 ## License
 
 Released under the [MIT License](./LICENSE).
+"# ProfileCraft" 
