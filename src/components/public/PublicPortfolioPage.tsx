@@ -6,8 +6,9 @@ import {
   type PublicPortfolioSource,
 } from '../../lib/portfolioSchema';
 import { supabasePublicPortfolioSource } from '../../lib/portfolioService';
-import { PORSCHE_MODEL_ATTRIBUTION, type RealitySceneConfig, type SharedPortfolio } from '../../types/reality';
+import { type RealitySceneConfig, type SharedPortfolio } from '../../types/reality';
 import { BrandMark } from '../ui/BrandMark';
+import { ProfileCraftAttribution } from '../ui/ProfileCraftAttribution';
 
 const LazyRealityViewport = lazy(() => import('../reality/RealityViewport'));
 
@@ -25,55 +26,6 @@ type ViewerState =
   | { phase: 'unpublished' }
   | { phase: 'unconfigured' }
   | { phase: 'error'; message: string };
-
-function PublicAttributionFooter({ onGoHome }: { onGoHome: () => void }) {
-  return (
-    <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-white/[0.07] bg-[#0B0C10] px-4 py-3 text-[11px] text-[#7D8398]">
-      <span>
-        3D model:{' '}
-        <a
-          href={PORSCHE_MODEL_ATTRIBUTION.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#B8BDCD] underline-offset-2 hover:text-white hover:underline"
-        >
-          Porsche 911 Carrera 4S
-        </a>{' '}
-        by{' '}
-        <a
-          href={PORSCHE_MODEL_ATTRIBUTION.authorUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#B8BDCD] underline-offset-2 hover:text-white hover:underline"
-        >
-          {PORSCHE_MODEL_ATTRIBUTION.author}
-        </a>{' '}
-        ·{' '}
-        <a
-          href={PORSCHE_MODEL_ATTRIBUTION.licenseUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#B8BDCD] underline-offset-2 hover:text-white hover:underline"
-        >
-          {PORSCHE_MODEL_ATTRIBUTION.licenseName}
-        </a>
-      </span>
-      <span className="hidden sm:inline text-[#3F4555]" aria-hidden="true">
-        |
-      </span>
-      <a
-        href="/"
-        onClick={(e) => {
-          e.preventDefault();
-          onGoHome();
-        }}
-        className="font-medium text-[#C8CDD9] transition-colors hover:text-white"
-      >
-        Built with ProfileCraft
-      </a>
-    </footer>
-  );
-}
 
 function ViewerLoadingSkeleton() {
   return (
@@ -172,11 +124,24 @@ export default function PublicPortfolioPage({
     return () => controller.abort();
   }, [slug, isValidSlug, source, attempt]);
 
-  // Update page title cleanly for public viewer routes
+  // Update page title & description cleanly for public viewer routes
   useEffect(() => {
     const prevTitle = document.title;
+    const descMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const prevDesc = descMeta?.getAttribute('content') ?? null;
+
     if (viewerState.phase === 'found') {
-      document.title = `${viewerState.portfolio.identity.name} (@${viewerState.portfolio.identity.username}) — ProfileCraft`;
+      const { name, username, role, bio } = viewerState.portfolio.identity;
+      document.title = `${name} (@${username}) — Developer Portfolio | ProfileCraft`;
+      if (descMeta) {
+        const summary = [role, bio].filter(Boolean).join(' · ').slice(0, 160);
+        descMeta.setAttribute(
+          'content',
+          summary
+            ? `${name} (@${username}) — ${summary} | Made with ProfileCraft.`
+            : `${name} (@${username})'s interactive developer portfolio made with ProfileCraft.`
+        );
+      }
     } else if (viewerState.phase === 'not_found' || viewerState.phase === 'unpublished') {
       document.title = `Portfolio Unavailable — ProfileCraft`;
     } else if (viewerState.phase === 'unconfigured') {
@@ -184,6 +149,9 @@ export default function PublicPortfolioPage({
     }
     return () => {
       document.title = prevTitle;
+      if (descMeta && prevDesc !== null) {
+        descMeta.setAttribute('content', prevDesc);
+      }
     };
   }, [viewerState, slug]);
 
@@ -365,7 +333,7 @@ export default function PublicPortfolioPage({
         )}
       </main>
 
-      <PublicAttributionFooter onGoHome={onGoHome} />
+      <ProfileCraftAttribution variant="footer" includeModelAttribution />
     </div>
   );
 }

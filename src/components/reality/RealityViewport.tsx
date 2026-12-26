@@ -28,6 +28,7 @@ import {
 import { GarageScene } from './GarageScene';
 import { PortfolioPanel } from './Portfolio/PortfolioPanel';
 import { RealityUnavailableFallback } from './RealityFallback';
+import { ProfileCraftAttribution } from '../ui/ProfileCraftAttribution';
 
 interface RealityViewportProps {
   portfolio: SharedPortfolio;
@@ -223,8 +224,8 @@ export default function RealityViewport({
   if (!webglAvailable) {
     if (readOnly) {
       return (
-        <div className="flex h-full w-full flex-col overflow-y-auto bg-[#090A0F] px-4 py-8 text-[#F3F4F8]">
-          <div className="mx-auto w-full max-w-[460px] space-y-4">
+        <div className="flex h-full w-full flex-col overflow-y-auto bg-[#090A0F] text-[#F3F4F8]">
+          <div className="mx-auto w-full max-w-[460px] flex-1 space-y-4 px-4 py-8">
             <div className="rounded-[10px] border border-white/[0.1] bg-[#0B0C10] px-3.5 py-2.5 text-[12px] text-[#A5AAC0]">
               WebGL is unavailable on this device — showing the interactive editorial portfolio view.
             </div>
@@ -262,20 +263,8 @@ export default function RealityViewport({
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7D8398]">
-              <span>Built with ProfileCraft</span>
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onBackToStudio();
-                }}
-                className="text-[#C8CDD9] hover:text-white underline-offset-2 hover:underline"
-              >
-                Create your own →
-              </a>
-            </div>
           </div>
+          <ProfileCraftAttribution variant="footer" includeModelAttribution />
         </div>
       );
     }
@@ -778,53 +767,8 @@ export default function RealityViewport({
             </button>
           </div>
 
-          {/* Read-only public viewer attribution & ProfileCraft credit */}
-          {readOnly && (
-            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-[7px] bg-[#0B0C10]/[0.78] px-2.5 py-0.5 text-[10px] text-[#8E95AB] backdrop-blur-md">
-              <span>
-                3D model:{' '}
-                <a
-                  href={PORSCHE_MODEL_ATTRIBUTION.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#C8CDD9] underline-offset-2 hover:text-white hover:underline"
-                >
-                  Porsche 911 Carrera 4S
-                </a>{' '}
-                by{' '}
-                <a
-                  href={PORSCHE_MODEL_ATTRIBUTION.authorUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#C8CDD9] underline-offset-2 hover:text-white hover:underline"
-                >
-                  {PORSCHE_MODEL_ATTRIBUTION.author}
-                </a>{' '}
-                ·{' '}
-                <a
-                  href={PORSCHE_MODEL_ATTRIBUTION.licenseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#C8CDD9] underline-offset-2 hover:text-white hover:underline"
-                >
-                  {PORSCHE_MODEL_ATTRIBUTION.licenseName}
-                </a>
-              </span>
-              <span className="hidden sm:inline text-[#4B5263]" aria-hidden="true">
-                |
-              </span>
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onBackToStudio();
-                }}
-                className="font-medium text-[#C8CDD9] transition-colors hover:text-white"
-              >
-                Built with ProfileCraft
-              </a>
-            </div>
-          )}
+          {/* Read-only public viewer brand attribution & model credit */}
+          {readOnly && <ProfileCraftAttribution variant="compact" includeModelAttribution />}
         </div>
       </div>
     </WebGLErrorBoundary>

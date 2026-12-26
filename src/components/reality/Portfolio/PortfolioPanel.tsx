@@ -110,7 +110,7 @@ export function PortfolioPanel({
         aria-label="Developer Portfolio Information"
         className={cn(
           'hidden md:flex absolute right-4 top-14 z-20 w-[312px] lg:w-[356px] xl:w-[384px] flex-col overflow-hidden rounded-[12px] border border-white/[0.12] bg-[#0B0C10]/[0.90] shadow-panel backdrop-blur-xl',
-          extraBottomOffset ? 'bottom-[130px]' : 'bottom-[106px]'
+          extraBottomOffset ? 'bottom-[138px]' : 'bottom-[106px]'
         )}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
@@ -144,7 +144,7 @@ export function PortfolioPanel({
         aria-label="Developer Portfolio Information"
         className={cn(
           'md:hidden absolute inset-x-3 z-20 flex flex-col overflow-hidden rounded-[12px] border border-white/[0.1] bg-[#0B0C10]/90 shadow-panel backdrop-blur-xl transition-all duration-200',
-          extraBottomOffset ? 'bottom-[142px]' : 'bottom-[112px]',
+          extraBottomOffset ? 'bottom-[164px]' : 'bottom-[112px]',
           mobileExpanded ? 'max-h-[50vh]' : 'max-h-[42px]'
         )}
       >
