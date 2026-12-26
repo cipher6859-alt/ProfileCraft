@@ -11,6 +11,7 @@ interface GitHubUserResponse {
   avatar_url: string;
   public_repos: number;
   followers: number;
+  following: number;
   html_url: string;
 }
 
@@ -21,6 +22,7 @@ interface GitHubRepoResponse {
   html_url: string;
   fork: boolean;
   stargazers_count: number;
+  forks_count: number;
 }
 
 const LANGUAGE_COLORS: Record<string, string> = {
@@ -155,9 +157,13 @@ export async function fetchGitHubProfile(
       description: repo.description?.trim() || 'Public GitHub repository.',
       language: repo.language || 'Code',
       languageColor: (repo.language && LANGUAGE_COLORS[repo.language]) || '#719AFF',
-      tag: 'Repository',
+      tag: 'Featured',
       url: repo.html_url,
+      stars: repo.stargazers_count,
+      forks: repo.forks_count,
     }));
+
+    const totalStars = nonForkRepos.reduce((sum, r) => sum + r.stargazers_count, 0);
 
     const displayName = user.name?.trim() || user.login;
     const company = user.company?.replace(/^@/, '').trim() || '';
@@ -225,6 +231,8 @@ export async function fetchGitHubProfile(
           repositoriesLabel: String(user.public_repos),
           streakLabel: '—',
           followersLabel: String(user.followers),
+          followingLabel: String(user.following),
+          starsLabel: repos.length > 0 ? String(totalStars) : undefined,
           languages,
         },
         statsConfig: {

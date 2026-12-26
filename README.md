@@ -166,7 +166,21 @@ Planned ideas for future releases (not yet implemented):
 
 ---
 
+## 3D Model Attribution (Reality Mode)
+
+ProfileCraft's lazy-loaded **Reality Mode** garage displays a local copy of the following CC BY-SA 4.0 3D asset (`public/models/porsche-911-carrera-4s.glb`):
+
+- **Model:** `(FREE) Porsche 911 Carrera 4S`
+- **Author:** [Karol Miklas](https://sketchfab.com/karolmiklas)
+- **Source:** [Sketchfab](https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf)
+- **License:** [CC BY-SA 4.0](http://creativecommons.org/licenses/by-sa/4.0/)
+
+The original GLB metadata and textures are preserved unmodified inside the project. Under CC BY-SA 4.0, any redistributed adaptations of this 3D model asset must preserve attribution and be shared under the same license. See [`public/models/ATTRIBUTION.md`](./public/models/ATTRIBUTION.md) for full details.
+
+ProfileCraft does not claim ownership of the Porsche name, vehicle design, crest, or related trademarks.
+
+---
+
 ## License
 
-Released under the [MIT License](./LICENSE).
-"# ProfileCraft" 
+ProfileCraft source code is released under the [MIT License](./LICENSE). Third-party 3D assets under `public/models/` remain governed by their respective licenses (CC BY-SA 4.0 above).

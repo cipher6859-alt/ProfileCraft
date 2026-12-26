@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { useSupabaseAuth } from '../../hooks/useSupabaseAuth';
 import { downloadTextFile } from '../../lib/clipboard';
+import { toSharedPortfolio } from '../../lib/portfolioAdapter';
 import type {
   BadgeStyle,
   CustomSection,
@@ -14,11 +16,17 @@ import type {
   ThemePreset,
   WorkspacePreferences,
 } from '../../types/profile';
+import type { RealitySceneConfig, WorkspaceMode } from '../../types/reality';
+import { RealityLoadingFallback } from '../reality/RealityFallback';
+import { PublishModal } from '../modals/PublishModal';
 import { CenterEditor } from './CenterEditor';
 import { EditorSidebar } from './EditorSidebar';
 import { EditorToolbar } from './EditorToolbar';
 import { RightPreviewPane } from './RightPreviewPane';
 import { WorkspaceViews } from './WorkspaceViews';
+
+// Lazy-loaded so Three.js, React Three Fiber, and Drei stay strictly out of the initial bundle.
+const LazyRealityViewport = lazy(() => import('../reality/RealityViewport'));
 
 interface ProfileBuilderProps {
   open: boolean;
@@ -48,6 +56,7 @@ interface ProfileBuilderProps {
   onChangeBadgeStyle: (style: BadgeStyle) => void;
   onChangeDensity: (density: LayoutDensity) => void;
   onChangeAccent: (accent: string | null) => void;
+  onUpdateRealityConfig: (patch: Partial<RealitySceneConfig>) => void;
   onUpdateProfile: (patch: Partial<ProfileData>) => void;
   onReplaceProfile: (profile: ProfileData) => void;
   onUpdateStatsConfig: (patch: Partial<StatsConfig>) => void;
@@ -97,6 +106,7 @@ export function ProfileBuilder({
   onChangeBadgeStyle,
   onChangeDensity,
   onChangeAccent,
+  onUpdateRealityConfig,
   onUpdateProfile,
   onReplaceProfile,
   onUpdateStatsConfig,
@@ -118,10 +128,19 @@ export function ProfileBuilder({
   onCopySuccess,
 }: ProfileBuilderProps) {
   const [route, setRoute] = useState<EditorRoute>(initialRoute);
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('studio');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const auth = useSupabaseAuth();
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>(
     preferences.defaultPreviewMode
+  );
+
+  const state = activeProfile.data;
+  const sharedPortfolio = useMemo(
+    () => toSharedPortfolio(state, customThemes),
+    [state, customThemes]
   );
 
   useEffect(() => {
@@ -171,8 +190,6 @@ export function ProfileBuilder({
 
   if (!open) return null;
 
-  const state = activeProfile.data;
-
   const handleExport = () => {
     downloadTextFile('README.md', markdown);
     onCopySuccess('Exported README.md');
@@ -190,12 +207,15 @@ export function ProfileBuilder({
         route={route}
         profileCount={profiles.length}
         mobileOpen={mobileSidebarOpen}
-        onSelectRoute={setRoute}
+        onSelectRoute={(nextRoute) => {
+          setRoute(nextRoute);
+          if (workspaceMode === 'reality') setWorkspaceMode('studio');
+        }}
         onCloseMobile={() => setMobileSidebarOpen(false)}
         onExitToLanding={onClose}
       />
 
-      {/* Right Workspace Column: Toolbar + (Center Editor + Right Preview) */}
+      {/* Right Workspace Column: Toolbar + (Studio panels OR Reality 3D viewport) */}
       <div className="flex flex-1 flex-col min-w-0 h-full overflow-hidden">
         <EditorToolbar
           themes={themes}
@@ -203,18 +223,33 @@ export function ProfileBuilder({
           profileLabel={activeProfile.label}
           username={state.profile.username}
           themeId={state.themeId}
+          workspaceMode={workspaceMode}
           canUndo={canUndo}
           canRedo={canRedo}
           previewOpen={previewOpen}
+          isAuthenticated={Boolean(auth.user)}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onRenameProfile={onRenameProfile}
+          onChangeWorkspaceMode={setWorkspaceMode}
           onUndo={onUndo}
           onRedo={onRedo}
           onSelectTheme={onSelectTheme}
           onTogglePreview={() => setPreviewOpen((prev) => !prev)}
+          onOpenPublish={() => setPublishOpen(true)}
           onExport={handleExport}
         />
 
+        {workspaceMode === 'reality' ? (
+          <div className="flex-1 min-h-0 overflow-hidden">
+            <Suspense fallback={<RealityLoadingFallback />}>
+              <LazyRealityViewport
+                portfolio={sharedPortfolio}
+                onUpdateRealityConfig={onUpdateRealityConfig}
+                onBackToStudio={() => setWorkspaceMode('studio')}
+              />
+            </Suspense>
+          </div>
+        ) : (
         <div className="flex flex-1 flex-col lg:flex-row min-h-0 overflow-hidden">
           {/* Panel 2: Center Editor / Active Workspace View */}
           {route === 'builder' ? (
@@ -281,7 +316,16 @@ export function ProfileBuilder({
             onCopySuccess={onCopySuccess}
           />
         </div>
+        )}
       </div>
+
+      <PublishModal
+        open={publishOpen}
+        portfolio={sharedPortfolio}
+        auth={auth}
+        onClose={() => setPublishOpen(false)}
+        onNotify={onCopySuccess}
+      />
     </div>
   );
 }

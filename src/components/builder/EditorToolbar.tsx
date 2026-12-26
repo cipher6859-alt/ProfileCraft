@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Box,
   Check,
   ChevronDown,
   Download,
+  Globe,
+  Layers,
   Menu,
   PanelRightClose,
   PanelRightOpen,
@@ -12,6 +15,7 @@ import {
 import { getThemeById } from '../../data/themes';
 import { cn } from '../../lib/utils';
 import type { ThemePreset } from '../../types/profile';
+import type { WorkspaceMode } from '../../types/reality';
 
 interface EditorToolbarProps {
   themes: ThemePreset[];
@@ -19,15 +23,19 @@ interface EditorToolbarProps {
   profileLabel: string;
   username: string;
   themeId: string;
+  workspaceMode: WorkspaceMode;
   canUndo: boolean;
   canRedo: boolean;
   previewOpen: boolean;
+  isAuthenticated?: boolean;
   onOpenMobileSidebar: () => void;
   onRenameProfile: (label: string) => void;
+  onChangeWorkspaceMode: (mode: WorkspaceMode) => void;
   onUndo: () => void;
   onRedo: () => void;
   onSelectTheme: (themeId: string) => void;
   onTogglePreview: () => void;
+  onOpenPublish?: () => void;
   onExport: () => void;
 }
 
@@ -37,15 +45,19 @@ export function EditorToolbar({
   profileLabel,
   username,
   themeId,
+  workspaceMode,
   canUndo,
   canRedo,
   previewOpen,
+  isAuthenticated = false,
   onOpenMobileSidebar,
   onRenameProfile,
+  onChangeWorkspaceMode,
   onUndo,
   onRedo,
   onSelectTheme,
   onTogglePreview,
+  onOpenPublish,
   onExport,
 }: EditorToolbarProps) {
   const [editingTitle, setEditingTitle] = useState(false);
@@ -127,6 +139,44 @@ export function EditorToolbar({
             {username || 'username'}/README.md
           </span>
         </div>
+      </div>
+
+      {/* Center: subtle Studio | Reality mode switch */}
+      <div
+        className="inline-flex shrink-0 items-center rounded-[7px] border border-line bg-canvas/80 p-0.5"
+        role="tablist"
+        aria-label="Workspace mode"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={workspaceMode === 'studio'}
+          onClick={() => onChangeWorkspaceMode('studio')}
+          className={cn(
+            'inline-flex h-6 items-center gap-1.5 rounded-[5px] px-2 text-[11.5px] font-medium transition-colors',
+            workspaceMode === 'studio'
+              ? 'bg-surface-elevated text-ink-primary'
+              : 'text-ink-muted hover:text-ink-secondary'
+          )}
+        >
+          <Layers className="h-3 w-3" />
+          <span className="hidden sm:inline">Studio</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={workspaceMode === 'reality'}
+          onClick={() => onChangeWorkspaceMode('reality')}
+          className={cn(
+            'inline-flex h-6 items-center gap-1.5 rounded-[5px] px-2 text-[11.5px] font-medium transition-colors',
+            workspaceMode === 'reality'
+              ? 'bg-accent-violet/[0.18] text-ink-primary'
+              : 'text-ink-muted hover:text-ink-secondary'
+          )}
+        >
+          <Box className={cn('h-3 w-3', workspaceMode === 'reality' && 'text-accent-violet')} />
+          <span className="hidden sm:inline">Reality</span>
+        </button>
       </div>
 
       {/* Right: Undo/Redo, Theme selector, Preview toggle, Export */}
@@ -217,26 +267,47 @@ export function EditorToolbar({
           )}
         </div>
 
-        {/* Preview toggle */}
-        <button
-          type="button"
-          onClick={onTogglePreview}
-          aria-pressed={previewOpen}
-          title={previewOpen ? 'Hide live preview' : 'Show live preview'}
-          className={cn(
-            'inline-flex h-7 items-center gap-1.5 rounded-[7px] border px-2.5 text-[12px] font-medium transition-colors',
-            previewOpen
-              ? 'border-line-strong bg-surface-elevated text-ink-primary'
-              : 'border-line bg-surface text-ink-secondary hover:text-ink-primary'
-          )}
-        >
-          {previewOpen ? (
-            <PanelRightClose className="h-3.5 w-3.5 text-accent-violet" />
-          ) : (
-            <PanelRightOpen className="h-3.5 w-3.5" />
-          )}
-          <span className="hidden sm:inline">Preview</span>
-        </button>
+        {/* Preview toggle (Studio Mode only) */}
+        {workspaceMode === 'studio' && (
+          <button
+            type="button"
+            onClick={onTogglePreview}
+            aria-pressed={previewOpen}
+            title={previewOpen ? 'Hide live preview' : 'Show live preview'}
+            className={cn(
+              'inline-flex h-7 items-center gap-1.5 rounded-[7px] border px-2.5 text-[12px] font-medium transition-colors',
+              previewOpen
+                ? 'border-line-strong bg-surface-elevated text-ink-primary'
+                : 'border-line bg-surface text-ink-secondary hover:text-ink-primary'
+            )}
+          >
+            {previewOpen ? (
+              <PanelRightClose className="h-3.5 w-3.5 text-accent-violet" />
+            ) : (
+              <PanelRightOpen className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden md:inline">Preview</span>
+          </button>
+        )}
+
+        {/* Publish Public Portfolio */}
+        {onOpenPublish && (
+          <button
+            type="button"
+            onClick={onOpenPublish}
+            title="Publish public 3D portfolio"
+            className="inline-flex h-7 items-center gap-1.5 rounded-[7px] border border-line bg-surface px-2.5 text-[12px] font-medium text-ink-primary transition-colors hover:border-line-strong"
+          >
+            <Globe className="h-3.5 w-3.5 text-ink-secondary" />
+            <span className="hidden sm:inline">Publish</span>
+            {isAuthenticated && (
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                aria-label="Signed in with GitHub"
+              />
+            )}
+          </button>
+        )}
 
         {/* Export README.md */}
         <button

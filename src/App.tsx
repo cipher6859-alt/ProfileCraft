@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ProfileBuilder } from './components/builder/ProfileBuilder';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
@@ -17,7 +17,11 @@ import { Toast, type ToastMessage } from './components/ui/Toast';
 import { useThemeLibrary } from './hooks/useThemeLibrary';
 import { useWorkspaceState } from './hooks/useWorkspaceState';
 import { generateReadmeMarkdown } from './lib/markdown';
+import { parsePublicPortfolioSlug } from './lib/portfolioSchema';
 import type { EditorRoute, ThemePreset } from './types/profile';
+
+// Lazy-loaded so the public viewer & Three.js bundle never load on the landing page.
+const LazyPublicPortfolioPage = lazy(() => import('./components/public/PublicPortfolioPage'));
 
 export function App() {
   const {
@@ -43,6 +47,7 @@ export function App() {
     setBadgeStyle,
     setDensity,
     setAccentOverride,
+    updateRealityConfig,
     updateProfile,
     replaceProfile,
     updateStatsConfig,
@@ -68,7 +73,25 @@ export function App() {
   } = useWorkspaceState();
 
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
   const [builderInitialRoute, setBuilderInitialRoute] = useState<EditorRoute>('builder');
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const publicRoute = useMemo(() => parsePublicPortfolioSlug(pathname), [pathname]);
+
+  const navigateHome = useCallback(() => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
+    setPathname('/');
+  }, []);
   const [repoModalOpen, setRepoModalOpen] = useState(false);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [createThemeOpen, setCreateThemeOpen] = useState(false);
@@ -143,6 +166,24 @@ export function App() {
     },
     [isFavorite, toggleFavorite, showToast]
   );
+
+  if (publicRoute.matched) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex h-screen w-screen items-center justify-center bg-[#090A0F] font-mono text-[11px] uppercase tracking-[0.08em] text-[#7D8398]">
+            Loading portfolio…
+          </div>
+        }
+      >
+        <LazyPublicPortfolioPage
+          slug={publicRoute.slug}
+          isValidSlug={publicRoute.isValid}
+          onGoHome={navigateHome}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary">
@@ -248,6 +289,7 @@ export function App() {
         onChangeBadgeStyle={setBadgeStyle}
         onChangeDensity={setDensity}
         onChangeAccent={setAccentOverride}
+        onUpdateRealityConfig={updateRealityConfig}
         onUpdateProfile={updateProfile}
         onReplaceProfile={replaceProfile}
         onUpdateStatsConfig={updateStatsConfig}

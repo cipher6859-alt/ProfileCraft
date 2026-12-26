@@ -5,6 +5,7 @@ import {
   SECONDARY_SAMPLE_PROFILE,
 } from '../data/sampleProfiles';
 import { DEFAULT_SECTIONS, getThemeById } from '../data/themes';
+import { resolveRealityConfig } from '../lib/portfolioAdapter';
 import type {
   BadgeStyle,
   CustomSection,
@@ -19,6 +20,7 @@ import type {
   StatsConfig,
   WorkspacePreferences,
 } from '../types/profile';
+import type { RealitySceneConfig } from '../types/reality';
 
 const WORKSPACE_STORAGE_KEY = 'profilecraft_workspace_v2';
 const LEGACY_STORAGE_KEY = 'profilecraft_state_v1';
@@ -114,6 +116,7 @@ function hydrateReadmeState(raw?: Partial<ReadmeState>): ReadmeState {
     density: raw?.density ?? 'comfortable',
     accentOverride: raw?.accentOverride ?? null,
     sections: hydrateSections(raw?.sections, profile.customSections),
+    reality: resolveRealityConfig(raw?.reality),
   };
 }
 
@@ -339,6 +342,18 @@ export function useWorkspaceState() {
 
   const setAccentOverride = useCallback(
     (accentOverride: string | null) => applyMutation((prev) => ({ ...prev, accentOverride })),
+    [applyMutation]
+  );
+
+  const updateRealityConfig = useCallback(
+    (patch: Partial<RealitySceneConfig>) =>
+      applyMutation((prev) => ({
+        ...prev,
+        reality: {
+          ...resolveRealityConfig(prev.reality),
+          ...patch,
+        },
+      })),
     [applyMutation]
   );
 
@@ -708,6 +723,7 @@ export function useWorkspaceState() {
     setBadgeStyle,
     setDensity,
     setAccentOverride,
+    updateRealityConfig,
     updateProfile,
     replaceProfile,
     updateStatsConfig,

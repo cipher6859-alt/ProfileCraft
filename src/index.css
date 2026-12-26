@@ -127,9 +127,61 @@
   animation: pc-toast-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes pc-panel-switch {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pc-panel-enter {
+  animation: pc-panel-switch 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pc-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.pc-bar-grow {
+  transform-origin: left center;
+  animation: pc-bar-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pc-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.pc-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: pc-shimmer 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pc-animate-in,
-  .pc-toast {
+  .pc-toast,
+  .pc-panel-enter,
+  .pc-bar-grow,
+  .pc-skeleton {
     animation: none;
   }
 

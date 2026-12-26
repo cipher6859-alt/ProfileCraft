@@ -1,3 +1,5 @@
+import type { RealitySceneConfig } from './reality';
+
 export type ThemeCategory =
   | 'Dark'
   | 'Light'
@@ -148,6 +150,8 @@ export interface PinnedProject {
   languageColor: string;
   tag: string;
   url: string;
+  stars?: number;
+  forks?: number;
 }
 
 export interface ProfileStatsSnapshot {
@@ -158,6 +162,8 @@ export interface ProfileStatsSnapshot {
   repositoriesLabel: string;
   streakLabel: string;
   followersLabel?: string;
+  followingLabel?: string;
+  starsLabel?: string;
   languages: LanguageStat[];
 }
 
@@ -191,6 +197,8 @@ export interface ReadmeState {
   density: LayoutDensity;
   accentOverride: string | null;
   sections: SectionConfig[];
+  /** Optional Reality Mode configuration (backward-compatible with older saved drafts). */
+  reality?: RealitySceneConfig;
 }
 
 export interface SavedProfile {
